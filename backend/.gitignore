@@ -1,0 +1,88 @@
+# ============================================
+# ChatbotForEveryone — .gitignore
+# ============================================
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+env/
+.env
+
+# Node
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+dist/
+build/
+*.tsbuildinfo
+
+# React
+.next/
+out/
+.nuxt/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*.sublime-workspace
+*.sublime-project
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Test coverage
+.coverage
+htmlcov/
+.pytest_cache/
+
+# Celery
+celerybeat-schedule
+celerybeat.pid
+
+# SQLite
+*.db
+*.sqlite
+*.sqlite3
+
+# Uploads (user content)
+uploads/
+*.pdf
+*.txt
+*.md
+*.doc
+*.docx
+
+# Backups
+*.bak
+*.backup
+
+# Railway (if using)
+.railway/
+
+# Vercel
+.vercel/
+
+# TypeScript (widget build)
+frontend/packages/widget/dist/
+frontend/packages/widget/node_modules/

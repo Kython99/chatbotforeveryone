@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — ChatbotForEveryone</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { --primary: #2563eb; --primary-dark: #1d4ed8; --bg: #f8fafc; --surface: #ffffff; --text: #0f172a; --text-secondary: #64748b; --border: #e2e8f0; --success: #10b981; --warning: #f59e0b; --error: #ef4444; }
+    body { font-family: 'Inter', -apple-system, sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+    a { color: var(--primary); text-decoration: none; }
+
+    /* Topbar */
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+    .topbar-left { display: flex; align-items: center; gap: 24px; }
+    .logo { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .logo span { color: var(--text); }
+    .topbar-nav { display: flex; gap: 4px; }
+    .topbar-nav a { padding: 6px 14px; border-radius: 7px; font-size: 14px; font-weight: 500; color: var(--text-secondary); transition: all 0.15s; }
+    .topbar-nav a:hover { color: var(--primary); background: #f8fafc; }
+    .topbar-nav a.active { color: var(--primary); background: #eff6ff; }
+    .topbar-right { display: flex; align-items: center; gap: 16px; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; cursor: pointer; }
+
+    /* Layout */
+    .layout { display: flex; flex: 1; }
+    .sidebar { width: 240px; background: var(--surface); border-right: 1px solid var(--border); padding: 24px 0; flex-shrink: 0; }
+    .sidebar-section { margin-bottom: 32px; }
+    .sidebar-section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: var(--text-secondary); padding: 0 20px; margin-bottom: 8px; }
+    .sidebar ul { list-style: none; }
+    .sidebar li a { display: flex; align-items: center; gap: 10px; padding: 10px 20px; color: var(--text-secondary); font-size: 14px; font-weight: 500; transition: all 0.15s; border-right: 3px solid transparent; }
+    .sidebar li a:hover { color: var(--primary); background: #f8fafc; }
+    .sidebar li a.active { color: var(--primary); background: #eff6ff; border-right-color: var(--primary); }
+    .sidebar-icon { font-size: 18px; width: 20px; text-align: center; }
+
+    /* Main content */
+    .main { flex: 1; padding: 32px 40px; overflow-y: auto; }
+    .page-header { margin-bottom: 28px; }
+    .page-header h1 { font-size: 28px; font-weight: 800; }
+    .page-header p { color: var(--text-secondary); font-size: 15px; margin-top: 4px; }
+
+    /* Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 28px; }
+    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; }
+    .stat-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; color: var(--text-secondary); margin-bottom: 8px; }
+    .stat-value { font-size: 28px; font-weight: 800; color: var(--text); }
+    .stat-change { font-size: 12px; color: var(--success); margin-top: 4px; }
+    .stat-change.neutral { color: var(--text-secondary); }
+    .stat-bar { margin-top: 10px; height: 4px; background: #e2e8f0; border-radius: 2px; overflow: hidden; }
+    .stat-bar-fill { height: 100%; background: var(--primary); border-radius: 2px; transition: width 0.3s; }
+
+    /* Cards */
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-bottom: 20px; }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+    .card-title { font-size: 16px; font-weight: 700; }
+    .card-subtitle { font-size: 13px; color: var(--text-secondary); }
+    .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .badge-green { background: #dcfce7; color: #16a34a; }
+    .badge-blue { background: #dbeafe; color: #2563eb; }
+    .badge-yellow { background: #fef9c3; color: #a16207; }
+
+    /* Embed code box */
+    .embed-box { background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; display: flex; align-items: center; gap: 12px; }
+    .embed-box code { font-family: 'Courier New', monospace; font-size: 12.5px; color: var(--primary-dark); flex: 1; word-break: break-all; }
+    .copy-btn { background: var(--primary); color: white; border: none; padding: 7px 14px; border-radius: 7px; font-size: 12px; font-weight: 600; cursor: pointer; font-family: inherit; white-space: nowrap; }
+    .copy-btn:hover { background: var(--primary-dark); }
+
+    /* Table */
+    .data-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .data-table th { text-align: left; padding: 10px 14px; font-size: 11px; color: var(--text-secondary); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); }
+    .data-table td { padding: 12px 14px; border-bottom: 1px solid #f1f5f9; }
+    .data-table tr:hover td { background: #f8fafc; }
+    .table-empty { text-align: center; padding: 32px; color: var(--text-secondary); font-size: 14px; }
+
+    /* Buttons */
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; font-family: inherit; transition: all 0.2s; text-decoration: none; }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: white; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-danger { background: white; color: var(--error); border: 1.5px solid #fecaca; }
+    .btn-danger:hover { background: #fef2f2; }
+
+    /* Two-column grid */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .three-col { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+    /* Upload zone */
+    .upload-zone { border: 2px dashed var(--border); border-radius: 12px; padding: 40px; text-align: center; color: var(--text-secondary); transition: all 0.2s; cursor: pointer; }
+    .upload-zone:hover { border-color: var(--primary); color: var(--primary); background: #eff6ff; }
+    .upload-zone-icon { font-size: 36px; margin-bottom: 10px; }
+    .upload-zone:hover .upload-zone-icon { }
+
+    /* Form */
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+    .form-input { width: 100%; padding: 10px 14px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; font-family: inherit; outline: none; transition: border-color 0.2s; }
+    .form-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+    textarea.form-input { resize: vertical; min-height: 100px; }
+
+    /* Doc status */
+    .doc-item { display: flex; align-items: center; gap: 14px; padding: 14px 0; border-bottom: 1px solid #f1f5f9; }
+    .doc-icon { font-size: 24px; }
+    .doc-info { flex: 1; }
+    .doc-name { font-size: 14px; font-weight: 600; }
+    .doc-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .doc-status { font-size: 12px; }
+
+    /* Responsive */
+    @media (max-width: 1024px) { .sidebar { width: 200px; } .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 768px) { .sidebar { display: none; } .main { padding: 24px 20px; } .stats-grid { grid-template-columns: repeat(2, 1fr); } .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">Chatbot<span>ForEveryone</span></div>
+    <nav class="topbar-nav">
+      <a href="#overview" class="active" id="nav-overview">Overview</a>
+      <a href="#knowledge" id="nav-knowledge">Knowledge</a>
+      <a href="#analytics" id="nav-analytics">Analytics</a>
+      <a href="#settings" id="nav-settings">Settings</a>
+    </nav>
+  </div>
+  <div class="topbar-right">
+    <span style="font-size:14px;color:var(--text-secondary);" id="user-email">Loading...</span>
+    <div class="avatar" id="user-avatar" title="Sign out">?</div>
+  </div>
+</div>
+
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Main</div>
+      <ul>
+        <li><a href="#overview" class="active" id="side-overview"><span class="sidebar-icon">📊</span> Dashboard</a></li>
+        <li><a href="#widgets" id="side-widgets"><span class="sidebar-icon">💬</span> Widgets</a></li>
+        <li><a href="#knowledge" id="side-knowledge"><span class="sidebar-icon">📚</span> Knowledge Base</a></li>
+        <li><a href="#analytics" id="side-analytics"><span class="sidebar-icon">📈</span> Analytics</a></li>
+        <li><a href="#settings" id="side-settings"><span class="sidebar-icon">⚙️</span> Settings</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Account</div>
+      <ul>
+        <li><a href="#" id="side-logout"><span class="sidebar-icon">🚪</span> Sign out</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+
+    <!-- ── Overview ── -->
+    <section id="section-overview">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <p>Welcome back — here's how your chatbot is performing.</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Chats</div>
+          <div class="stat-value" id="stat-chats">—</div>
+          <div class="stat-change" id="stat-chats-change">Loading...</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Messages This Month</div>
+          <div class="stat-value" id="stat-msgs">—</div>
+          <div class="stat-bar"><div class="stat-bar-fill" id="msg-bar" style="width:0%"></div></div>
+          <div class="stat-change neutral" id="stat-msgs-limit"></div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Avg Response Time</div>
+          <div class="stat-value" id="stat-latency">—</div>
+          <div class="stat-change neutral">Last 100 messages</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Storage Used</div>
+          <div class="stat-value" id="stat-storage">—</div>
+          <div class="stat-bar"><div class="stat-bar-fill" id="storage-bar" style="width:0%"></div></div>
+          <div class="stat-change neutral" id="stat-storage-limit"></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <!-- Embed code -->
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">Your Embed Code</div>
+              <div class="card-subtitle">Paste this into your website's &lt;head&gt; tag</div>
+            </div>
+            <span class="badge badge-green" id="tier-badge">—</span>
+          </div>
+          <div class="embed-box">
+            <code id="embed-code-display">&lt;script src="https://chatbotforeveryone.com/bot.js" data-token="cfe_xxxxxxxxxxxx"&gt;&lt;/script&gt;</code>
+            <button class="copy-btn" onclick="copyEmbed()">Copy</button>
+          </div>
+          <div style="margin-top:12px;">
+            <div class="card-subtitle" style="margin-bottom:8px;">Widget token</div>
+            <div class="embed-box">
+              <code id="widget-token-display">cfe_xxxxxxxxxxxxxxxx</code>
+              <button class="copy-btn" onclick="copyToken()">Copy</button>
+            </div>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px;">
+            <button class="btn btn-outline" id="btn-preview-widget">Preview Widget</button>
+            <button class="btn btn-primary" id="btn-create-widget">+ New Widget</button>
+          </div>
+        </div>
+
+        <!-- Popular questions -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Popular Questions</div>
+            <a href="#analytics" class="btn btn-outline" style="font-size:13px;padding:6px 14px;">View all →</a>
+          </div>
+          <div id="popular-questions">
+            <div class="table-empty">Loading...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent conversations -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Recent Conversations</div>
+        </div>
+        <div id="recent-conversations">
+          <div class="table-empty">Loading...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Knowledge ── -->
+    <section id="section-knowledge" style="display:none;">
+      <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <h1>Knowledge Base</h1>
+          <p>Upload documents to train your chatbot on your content.</p>
+        </div>
+        <button class="btn btn-primary" onclick="showUploadModal()">+ Upload Document</button>
+      </div>
+
+      <div class="two-col">
+        <!-- Document list -->
+        <div class="card" style="grid-column:1;">
+          <div class="card-header">
+            <div class="card-title">Your Documents</div>
+          </div>
+          <div id="doc-list">
+            <div class="table-empty">No documents yet. Upload your first file.</div>
+          </div>
+        </div>
+
+        <!-- Add text manually -->
+        <div class="card" style="grid-column:2;">
+          <div class="card-header">
+            <div class="card-title">Add Text Manually</div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Document name</label>
+            <input class="form-input" id="text-doc-name" placeholder="e.g. Pricing FAQ" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Content</label>
+            <textarea class="form-input" id="text-doc-content" placeholder="Paste your content here..."></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="ingestText()">Ingest Text →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Widgets ── -->
+    <section id="section-widgets" style="display:none;">
+      <div class="page-header" style="display:flex;justify-content:space-between;align-items:center;">
+        <div>
+          <h1>Widgets</h1>
+          <p>Manage your embed tokens and customize appearance.</p>
+        </div>
+        <button class="btn btn-primary" id="btn-new-widget">+ Create Widget</button>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">Active Widgets</div>
+        </div>
+        <div id="widgets-list">
+          <div class="table-empty">Loading...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Analytics ── -->
+    <section id="section-analytics" style="display:none;">
+      <div class="page-header">
+        <h1>Analytics</h1>
+        <p>Understand how your visitors are using your chatbot.</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Chats</div>
+          <div class="stat-value" id="analytics-chats">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Total Messages</div>
+          <div class="stat-value" id="analytics-messages">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Avg Response</div>
+          <div class="stat-value" id="analytics-latency">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">This Month</div>
+          <div class="stat-value" id="analytics-month">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><div class="card-title">Top Questions (Last 30 days)</div></div>
+        <div id="analytics-popular">
+          <div class="table-empty">Loading...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── Settings ── -->
+    <section id="section-settings" style="display:none;">
+      <div class="page-header">
+        <h1>Settings</h1>
+        <p>Manage your account, plan, and integrations.</p>
+      </div>
+
+      <div class="two-col">
+        <!-- Profile -->
+        <div class="card">
+          <div class="card-header"><div class="card-title">Profile</div></div>
+          <div class="form-group">
+            <label class="form-label">Company name</label>
+            <input class="form-input" id="settings-company" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email</label>
+            <input class="form-input" id="settings-email" type="email" disabled style="background:#f8fafc;" />
+          </div>
+          <button class="btn btn-primary" onclick="updateProfile()">Save Changes</button>
+        </div>
+
+        <!-- Plan -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">Plan</div>
+            <span class="badge badge-blue" id="settings-tier-badge">—</span>
+          </div>
+          <div style="padding:12px 0;font-size:14px;color:var(--text-secondary);">Manage your subscription and billing via Stripe.</div>
+          <button class="btn btn-outline">Manage Billing →</button>
+        </div>
+      </div>
+
+      <!-- Vector DB (DIY) -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Bring Your Own Vector Database</div>
+            <div class="card-subtitle">For DIY plan — connect Pinecone or Weaviate</div>
+          </div>
+        </div>
+        <div class="two-col">
+          <div>
+            <div class="form-group">
+              <label class="form-label">Provider</label>
+              <select class="form-input" id="vdb-provider">
+                <option value="pinecone">Pinecone</option>
+                <option value="weaviate">Weaviate</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">API Key</label>
+              <input class="form-input" id="vdb-apikey" type="password" placeholder="pk-xxxxx" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Index Name</label>
+              <input class="form-input" id="vdb-index" placeholder="cfe-index" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Environment (Pinecone only)</label>
+              <input class="form-input" id="vdb-env" placeholder="us-east-1" />
+            </div>
+            <button class="btn btn-primary" onclick="saveVectorDb()">Save & Test</button>
+          </div>
+          <div style="display:flex;flex-direction:column;justify-content:center;align-items:center;padding:32px;background:#f8fafc;border-radius:12px;text-align:center;color:var(--text-secondary);" id="vdb-status">
+            <div style="font-size:32px;margin-bottom:8px;">🔍</div>
+            <div style="font-weight:600;color:var(--text);margin-bottom:4px;">Not configured</div>
+            <div style="font-size:13px;">Connect your Pinecone or Weaviate account above</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  const API = '/api';
+  let token = localStorage.getItem('cfe_token');
+  if (!token) { window.location.href = '/login.html'; }
+  let currentUser = null;
+
+  // ── Auth ──────────────────────────────────────────────────────────
+  async function api(method, path, body) {
+    const res = await fetch(API + path, {
+      method,
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    if (res.status === 401) { localStorage.removeItem('cfe_token'); window.location.href = '/login.html'; return null; }
+    return res.json();
+  }
+
+  async function loadUser() {
+    const user = await api('GET', '/auth/me');
+    if (!user) return;
+    currentUser = user;
+    document.getElementById('user-email').textContent = user.email;
+    document.getElementById('user-avatar').textContent = user.company_name[0].toUpperCase();
+    document.getElementById('tier-badge').textContent = user.tier.charAt(0).toUpperCase() + user.tier.slice(1);
+    document.getElementById('settings-tier-badge').textContent = user.tier.charAt(0).toUpperCase() + user.tier.slice(1);
+    document.getElementById('settings-email').value = user.email;
+    document.getElementById('settings-company').value = user.company_name;
+  }
+
+  async function loadOverview() {
+    const [overview, popular, widgets] = await Promise.all([
+      api('GET', '/analytics/overview'),
+      api('GET', '/analytics/popular'),
+      api('GET', '/widgets'),
+    ]);
+    if (!overview) return;
+
+    document.getElementById('stat-chats').textContent = overview.total_chats?.toLocaleString() ?? '0';
+    document.getElementById('stat-msgs').textContent = (overview.messages_this_month || 0).toLocaleString();
+    document.getElementById('stat-latency').textContent = overview.avg_response_time_ms ? `${(overview.avg_response_time_ms/1000).toFixed(1)}s` : '—';
+    document.getElementById('stat-storage').textContent = formatBytes(overview.storage_used_bytes || 0);
+
+    const msgPct = Math.min((overview.messages_this_month / overview.messages_limit) * 100, 100);
+    const storPct = Math.min((overview.storage_used_bytes / overview.storage_limit_bytes) * 100, 100);
+    document.getElementById('msg-bar').style.width = msgPct + '%';
+    document.getElementById('storage-bar').style.width = storPct + '%';
+    document.getElementById('stat-msgs-limit').textContent = `${overview.messages_this_month?.toLocaleString()} / ${overview.messages_limit?.toLocaleString()} per month`;
+    document.getElementById('stat-storage-limit').textContent = formatBytes(overview.storage_used_bytes || 0) + ' / ' + formatBytes(overview.storage_limit_bytes || 0);
+
+    if (popular && popular.questions) {
+      const rows = popular.questions.map(q => `<tr><td>${escHtml(q.question)}</td><td><span class="badge badge-blue">${q.count}</span></td></tr>`).join('');
+      document.getElementById('popular-questions').innerHTML = popular.questions.length ? `<table class="data-table"><thead><tr><th>Question</th><th>Count</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="table-empty">No data yet</div>';
+    }
+
+    if (widgets && widgets.length) {
+      const w = widgets[0];
+      document.getElementById('embed-code-display').textContent = `<script src="https://chatbotforeveryone.com/bot.js" data-token="${w.token}" data-theme-color="${w.theme_color}" data-position="${w.position}"><\/script>`;
+      document.getElementById('widget-token-display').textContent = w.token;
+    } else {
+      document.getElementById('embed-code-display').textContent = 'No widget yet — create one to get your embed code.';
+    }
+  }
+
+  function formatBytes(bytes) {
+    if (!bytes) return '0 B';
+    const units = ['B','KB','MB','GB'];
+    let i = 0;
+    while (bytes >= 1024 && i < units.length - 1) { bytes /= 1024; i++; }
+    return bytes.toFixed(1) + ' ' + units[i];
+  }
+  function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  // Navigation
+  ['overview','knowledge','widgets','analytics','settings'].forEach(section => {
+    document.querySelectorAll(`[id^="nav-${section}"], [id^="side-${section}"]`).forEach(el => {
+      el.addEventListener('click', e => {
+        e.preventDefault();
+        document.querySelectorAll('[id^="section-"]').forEach(s => s.style.display = 'none');
+        document.getElementById(`section-${section}`).style.display = 'block';
+        document.querySelectorAll('[id^="nav-"], [id^="side-"]').forEach(a => a.classList.remove('active'));
+        document.querySelectorAll(`[id^="nav-${section}"], [id^="side-${section}"]`).forEach(a => a.classList.add('active'));
+        if (section === 'widgets') loadWidgets();
+        if (section === 'analytics') loadAnalytics();
+        if (section === 'knowledge') loadDocuments();
+      });
+    });
+  });
+
+  // Copy functions
+  function copyEmbed() {
+    const code = document.getElementById('embed-code-display').textContent;
+    navigator.clipboard.writeText(code).then(() => {
+      const btn = document.querySelector('.copy-btn');
+      btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy', 2000);
+    });
+  }
+  function copyToken() {
+    const code = document.getElementById('widget-token-display').textContent;
+    navigator.clipboard.writeText(code).then(() => {
+      const btns = document.querySelectorAll('.copy-btn');
+      btns[1].textContent = 'Copied!'; setTimeout(() => btns[1].textContent = 'Copy', 2000);
+    });
+  }
+
+  async function loadWidgets() {
+    const widgets = await api('GET', '/widgets');
+    if (!widgets) return;
+    if (!widgets.length) {
+      document.getElementById('widgets-list').innerHTML = '<div class="table-empty">No widgets yet. Create your first embed token.</div>';
+      return;
+    }
+    const rows = widgets.map(w => `
+      <tr>
+        <td style="font-weight:600;">${escHtml(w.website_name)}</td>
+        <td><code style="font-size:12px;color:var(--primary);">${w.token.substring(0,20)}...</code></td>
+        <td><span class="badge badge-green">${w.is_active ? 'Active' : 'Inactive'}</span></td>
+        <td>${w.theme_color}</td>
+        <td>${new Date(w.created_at).toLocaleDateString()}</td>
+        <td><button class="btn btn-outline" style="font-size:12px;padding:5px 10px;" onclick="copyWidgetToken('${w.token}')">Copy</button></td>
+      </tr>`).join('');
+    document.getElementById('widgets-list').innerHTML = `<table class="data-table"><thead><tr><th>Website</th><th>Token</th><th>Status</th><th>Theme</th><th>Created</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  async function loadAnalytics() {
+    const [overview, popular] = await Promise.all([api('GET', '/analytics/overview'), api('GET', '/analytics/popular')]);
+    if (!overview) return;
+    document.getElementById('analytics-chats').textContent = overview.total_chats?.toLocaleString() ?? '0';
+    document.getElementById('analytics-messages').textContent = overview.total_messages?.toLocaleString() ?? '0';
+    document.getElementById('analytics-latency').textContent = overview.avg_response_time_ms ? `${(overview.avg_response_time_ms/1000).toFixed(1)}s` : '—';
+    document.getElementById('analytics-month').textContent = (overview.messages_this_month || 0).toLocaleString();
+    if (popular && popular.questions) {
+      const rows = popular.questions.map(q => `<tr><td>${escHtml(q.question)}</td><td><span class="badge badge-blue">${q.count}</span></td></tr>`).join('');
+      document.getElementById('analytics-popular').innerHTML = popular.questions.length ? `<table class="data-table"><thead><tr><th>Question</th><th>Count (30d)</th></tr></thead><tbody>${rows}</tbody></table>` : '<div class="table-empty">No data yet</div>';
+    }
+  }
+
+  async function loadDocuments() {
+    const docs = await api('GET', '/rag/documents');
+    if (!docs) return;
+    if (!docs.documents || !docs.documents.length) {
+      document.getElementById('doc-list').innerHTML = '<div class="table-empty">No documents yet. Upload your first file.</div>';
+      return;
+    }
+    const items = docs.documents.map(d => {
+      const statusBadge = d.status === 'done' ? `<span class="badge badge-green">Ready</span>` : d.status === 'failed' ? `<span class="badge badge-yellow">Failed</span>` : `<span class="badge badge-blue">${d.status}</span>`;
+      return `<div class="doc-item">
+        <div class="doc-icon">📄</div>
+        <div class="doc-info">
+          <div class="doc-name">${escHtml(d.filename)}</div>
+          <div class="doc-meta">${d.chunk_count} chunks · ${d.file_type?.toUpperCase()} · ${new Date(d.created_at).toLocaleDateString()}</div>
+        </div>
+        <div class="doc-status">${statusBadge}</div>
+      </div>`;
+    }).join('');
+    document.getElementById('doc-list').innerHTML = items;
+  }
+
+  // Init
+  loadUser().then(loadOverview);
+</script>
+
+</body>
+</html>

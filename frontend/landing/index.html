@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChatbotForEveryone — AI chatbot for every website</title>
+  <meta name="description" content="Add an AI chatbot powered by your own knowledge base to any website in minutes. Three plans: DIY $49/mo, Managed $149/mo, Enterprise $399/mo." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #0ea5e9;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --text-secondary: #64748b;
+      --border: #e2e8f0;
+      --success: #10b981;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+      --shadow-lg: 0 8px 24px rgba(0,0,0,0.12);
+      --shadow-xl: 0 20px 40px rgba(0,0,0,0.15);
+    }
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; color: var(--text); line-height: 1.6; background: var(--bg); }
+    a { color: inherit; text-decoration: none; }
+
+    /* Nav */
+    nav { background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+    nav .inner { max-width: 1200px; margin: 0 auto; padding: 0 32px; height: 64px; display: flex; align-items: center; justify-content: space-between; }
+    .logo { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .logo span { color: var(--text); }
+    nav ul { display: flex; list-style: none; gap: 32px; align-items: center; }
+    nav ul a { font-size: 14px; font-weight: 500; color: var(--text-secondary); transition: color 0.2s; }
+    nav ul a:hover { color: var(--primary); }
+    nav ul a.cta { background: var(--primary); color: white; padding: 8px 20px; border-radius: 8px; font-weight: 600; transition: background 0.2s; }
+    nav ul a.cta:hover { background: var(--primary-dark); color: white; }
+
+    /* Container */
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+
+    /* Hero */
+    .hero { text-align: center; padding: 96px 32px 64px; }
+    .hero .badge { display: inline-block; background: #eff6ff; color: var(--primary); font-size: 13px; font-weight: 600; padding: 6px 16px; border-radius: 20px; margin-bottom: 20px; border: 1px solid #bfdbfe; }
+    .hero h1 { font-size: clamp(40px, 7vw, 72px); font-weight: 800; line-height: 1.08; letter-spacing: -2px; margin-bottom: 20px; }
+    .hero h1 .highlight { color: var(--primary); }
+    .hero p { font-size: 20px; color: var(--text-secondary); max-width: 560px; margin: 0 auto 40px; }
+    .hero-btns { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 14px 28px; border-radius: 10px; font-size: 16px; font-weight: 600; cursor: pointer; border: none; font-family: inherit; transition: all 0.2s; text-decoration: none; }
+    .btn-primary { background: var(--primary); color: white; box-shadow: 0 4px 14px rgba(37,99,235,0.35); }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(37,99,235,0.4); }
+    .btn-outline { background: white; color: var(--text); border: 1.5px solid var(--border); }
+    .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+    .hero-note { margin-top: 16px; font-size: 13px; color: var(--text-secondary); }
+
+    /* Preview section */
+    .preview { padding: 0 32px 96px; }
+    .preview-wrap { max-width: 960px; margin: 0 auto; }
+    .browser-window { background: #1e293b; border-radius: 16px; overflow: hidden; box-shadow: var(--shadow-xl); position: relative; }
+    .browser-bar { display: flex; align-items: center; gap: 8px; padding: 14px 18px; background: #0f172a; }
+    .browser-bar .dots { display: flex; gap: 6px; }
+    .browser-bar .dot { width: 12px; height: 12px; border-radius: 50%; }
+    .browser-bar .dot:nth-child(1) { background: #ef4444; }
+    .browser-bar .dot:nth-child(2) { background: #f59e0b; }
+    .browser-bar .dot:nth-child(3) { background: #22c55e; }
+    .browser-bar .url { flex: 1; background: #0f172a; border: 1px solid #334155; border-radius: 6px; padding: 6px 12px; font-size: 12px; color: #94a3b8; font-family: 'Courier New', monospace; text-align: center; }
+    .chat-demo { padding: 32px; max-width: 440px; margin: 0 auto; }
+    .chat-demo .msg { margin-bottom: 14px; font-size: 14px; line-height: 1.5; padding: 11px 15px; border-radius: 14px; animation: fadeUp 0.4s ease; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .chat-demo .bot { background: #334155; color: #e2e8f0; border-bottom-left-radius: 4px; align-self: flex-start; max-width: 85%; }
+    .chat-demo .user { background: var(--primary); color: white; border-bottom-right-radius: 4px; align-self: flex-end; margin-left: auto; max-width: 75%; }
+    .chat-demo .typing { display: flex; gap: 4px; padding: 11px 15px; }
+    .chat-demo .typing span { width: 8px; height: 8px; background: #64748b; border-radius: 50%; animation: bounce 1.2s infinite; }
+    .chat-demo .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .chat-demo .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce { 0%, 80%, 100% { transform: scale(1); opacity: 0.4; } 40% { transform: scale(1.2); opacity: 1; } }
+
+    /* How it works */
+    .section { padding: 80px 32px; }
+    .section.light { background: white; }
+    .section.dark { background: var(--text); color: white; }
+    .section.dark .section-title p { color: #94a3b8; }
+    .section-title { text-align: center; margin-bottom: 56px; }
+    .section-title h2 { font-size: 40px; font-weight: 800; letter-spacing: -1px; margin-bottom: 12px; }
+    .section-title p { color: var(--text-secondary); font-size: 18px; }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; max-width: 1000px; margin: 0 auto; }
+    .step { background: var(--bg); border-radius: 16px; padding: 32px 28px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+    .step-num { width: 48px; height: 48px; background: #eff6ff; color: var(--primary); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 800; margin-bottom: 20px; }
+    .step h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+    .step p { color: var(--text-secondary); font-size: 14px; }
+    .step code { display: block; background: #f1f5f9; padding: 10px 14px; border-radius: 8px; font-size: 12px; color: var(--primary-dark); margin-top: 14px; font-family: 'Courier New', monospace; }
+
+    /* Features grid */
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; max-width: 1100px; margin: 0 auto; }
+    .feature { background: #1e293b; border-radius: 16px; padding: 28px; }
+    .feature-icon { font-size: 32px; margin-bottom: 14px; }
+    .feature h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; color: white; }
+    .feature p { font-size: 13px; color: #94a3b8; line-height: 1.6; }
+
+    /* Pricing */
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; max-width: 1100px; margin: 0 auto; }
+    .plan { background: white; border: 1.5px solid var(--border); border-radius: 20px; padding: 40px 32px; position: relative; transition: transform 0.2s, box-shadow 0.2s; }
+    .plan:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .plan.popular { border-color: var(--primary); box-shadow: 0 0 0 4px rgba(37,99,235,0.08); }
+    .plan.popular::before { content: 'Most Popular'; position: absolute; top: -13px; left: 50%; transform: translateX(-50%); background: var(--primary); color: white; font-size: 12px; font-weight: 700; padding: 4px 16px; border-radius: 20px; letter-spacing: 0.3px; white-space: nowrap; }
+    .plan-tier { font-size: 15px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+    .plan-price { font-size: 52px; font-weight: 800; color: var(--text); }
+    .plan-price span { font-size: 16px; color: var(--text-secondary); font-weight: 500; }
+    .plan-desc { color: var(--text-secondary); font-size: 14px; margin: 8px 0 24px; }
+    .plan ul { list-style: none; margin-bottom: 32px; }
+    .plan li { padding: 8px 0; font-size: 14px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #f1f5f9; }
+    .plan li::before { content: '✓'; color: var(--success); font-weight: 700; font-size: 13px; }
+    .plan li:last-child { border-bottom: none; }
+    .plan .btn { display: block; text-align: center; width: 100%; }
+    .plan .btn-primary { background: var(--primary); color: white; }
+    .plan .btn-primary:hover { background: var(--primary-dark); }
+    .plan .btn-outline { border: 1.5px solid var(--border); color: var(--text); }
+    .plan .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Embed code */
+    .embed-section { background: #f1f5f9; padding: 80px 32px; text-align: center; }
+    .embed-section h2 { font-size: 36px; font-weight: 800; margin-bottom: 12px; }
+    .embed-section p { color: var(--text-secondary); font-size: 17px; margin-bottom: 32px; }
+    .code-block { display: inline-block; background: #1e293b; color: #a5f3fc; padding: 18px 32px; border-radius: 12px; font-family: 'Courier New', monospace; font-size: 13.5px; text-align: left; max-width: 680px; width: 100%; overflow-x: auto; box-shadow: var(--shadow-lg); }
+
+    /* Footer */
+    footer { padding: 40px 32px; text-align: center; color: var(--text-secondary); font-size: 14px; border-top: 1px solid var(--border); background: white; }
+    footer a { color: var(--text-secondary); }
+    footer a:hover { color: var(--primary); }
+    footer .footer-links { display: flex; justify-content: center; gap: 24px; margin-bottom: 16px; }
+
+    /* Responsive */
+    @media (max-width: 900px) { .steps, .features-grid, .pricing-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) { nav .inner { padding: 0 20px; } nav ul { display: none; } .hero h1 { font-size: 38px; } .section-title h2 { font-size: 30px; } }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="inner">
+    <div class="logo">Chatbot<span>ForEveryone</span></div>
+    <ul>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#how">How it Works</a></li>
+      <li><a href="#pricing">Pricing</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="/register.html" class="cta">Get Started Free</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="badge">✨ One script tag. Infinite intelligence.</div>
+  <h1>Add an AI chatbot to<br/><span class="highlight">any website</span> in minutes</h1>
+  <p>Powered by your own knowledge base. No engineering required. RAG-powered answers your customers can trust.</p>
+  <div class="hero-btns">
+    <a href="#pricing" class="btn btn-primary">Start Free Trial →</a>
+    <a href="#how" class="btn btn-outline">See how it works</a>
+  </div>
+  <p class="hero-note">14-day free trial · No credit card required</p>
+</section>
+
+<section class="preview">
+  <div class="preview-wrap">
+    <div class="browser-window">
+      <div class="browser-bar">
+        <div class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        <div class="url">acme.com — ChatbotForEveryone widget live</div>
+      </div>
+      <div class="chat-demo" style="display:flex;flex-direction:column;">
+        <div class="msg bot">Hi! I'm your AI assistant. How can I help you today?</div>
+        <div class="msg user">What's included in the Enterprise plan?</div>
+        <div class="msg bot">The Enterprise plan ($399/mo) includes: 100,000 messages/month, 1GB document storage, 20 widget embeds, API access, 10 team seats, dedicated priority support, and a 99.9% SLA. Would you like me to show you the full comparison?</div>
+        <div class="msg user">Can I try it before buying?</div>
+        <div class="msg bot">Yes! Every plan comes with a 14-day free trial. You can explore all features — upload documents, test the widget, and view analytics — before committing. No credit card required.</div>
+        <div class="msg bot" style="background:#334155;">Try it now → <strong>Start your free trial</strong></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section light" id="how">
+  <div class="container">
+    <div class="section-title">
+      <h2>Live in 3 steps</h2>
+      <p>No technical knowledge required</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Create your account</h3>
+        <p>Sign up in 30 seconds. Choose the plan that fits your needs. Start with the 14-day free trial.</p>
+        <code>No credit card required</code>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>Add your knowledge</h3>
+        <p>Upload documents, paste text, or connect your existing knowledge base. KythonBot learns instantly.</p>
+        <code>PDF · TXT · Markdown · URL</code>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Paste one line of code</h3>
+        <p>Copy the script tag into your website's &lt;head&gt;. Done. Your chatbot goes live immediately.</p>
+        <code>&lt;script src="..."&gt;&lt;/script&gt;</code>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section dark" id="features">
+  <div class="container">
+    <div class="section-title">
+      <h2>Built for real businesses</h2>
+      <p>Everything you need. Nothing you don't.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature">
+        <div class="feature-icon">🧠</div>
+        <h3>RAG-Powered Answers</h3>
+        <p>Answers grounded in your own documents — not generic AI output. Customers get accurate, contextual responses.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">⚡</div>
+        <h3>Real-time WebSocket</h3>
+        <p>Instant streaming responses via persistent WebSocket. No page reloads. Feels like talking to a knowledgeable human.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🎨</div>
+        <h3>Custom Branding</h3>
+        <p>Match your brand colors and name. The widget looks like it was built specifically for your company.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">📊</div>
+        <h3>Analytics Dashboard</h3>
+        <p>Track conversations, popular questions, and drop-off points. Know exactly what your visitors are asking.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🔒</div>
+        <h3>Privacy-First Design</h3>
+        <p>Conversations are encrypted and never shared. GDPR-compliant by design. You own your data.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🔌</div>
+        <h3>Works Everywhere</h3>
+        <p>One script tag on any website — WordPress, Shopify, Webflow, Wix, Squarespace, or custom-built.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section light" id="pricing">
+  <div class="container">
+    <div class="section-title">
+      <h2>Simple, honest pricing</h2>
+      <p>No hidden fees. Cancel anytime.</p>
+    </div>
+    <div class="pricing-grid">
+      <div class="plan">
+        <div class="plan-tier">🛠️ DIY</div>
+        <div class="plan-price">$49<span>/mo</span></div>
+        <p class="plan-desc">For developers who want full control</p>
+        <ul>
+          <li>1 widget embed</li>
+          <li>5,000 messages/mo</li>
+          <li>Bring your own Pinecone or Weaviate</li>
+          <li>Custom branding (DIY tier)</li>
+          <li>Basic analytics</li>
+          <li>REST + WebSocket API</li>
+          <li>Email support</li>
+        </ul>
+        <a href="/register.html" class="btn btn-outline">Start Free Trial</a>
+      </div>
+      <div class="plan popular">
+        <div class="plan-tier">🚀 Managed</div>
+        <div class="plan-price">$149<span>/mo</span></div>
+        <p class="plan-desc">For growing businesses</p>
+        <ul>
+          <li>5 widget embeds</li>
+          <li>20,000 messages/mo</li>
+          <li>100MB document storage (we host)</li>
+          <li>Full custom branding</li>
+          <li>Full analytics dashboard</li>
+          <li>Priority support</li>
+          <li>99.5% SLA</li>
+        </ul>
+        <a href="/register.html" class="btn btn-primary">Start Free Trial</a>
+      </div>
+      <div class="plan">
+        <div class="plan-tier">🏢 Enterprise</div>
+        <div class="plan-price">$399<span>/mo</span></div>
+        <p class="plan-desc">For scaling organizations</p>
+        <ul>
+          <li>20 widget embeds</li>
+          <li>100,000 messages/mo</li>
+          <li>1GB document storage</li>
+          <li>Full custom branding</li>
+          <li>Analytics + CSV export</li>
+          <li>REST API access</li>
+          <li>10 team seats · 99.9% SLA</li>
+        </ul>
+        <a href="/register.html" class="btn btn-outline">Contact Sales</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="embed-section">
+  <h2>One line of code. That's it.</h2>
+  <p>Paste this into your website's &lt;head&gt; tag and your AI chatbot goes live instantly.</p>
+  <div class="code-block">&lt;script src="https://chatbotforeveryone.com/bot.js"
+  data-token="YOUR_WIDGET_TOKEN"
+  data-theme-color="#2563eb"
+  data-position="bottom-right"&gt;
+&lt;/script&gt;</div>
+</section>
+
+<footer>
+  <div class="footer-links">
+    <a href="#">Privacy Policy</a>
+    <a href="#">Terms of Service</a>
+    <a href="#">Contact</a>
+    <a href="#">Status</a>
+  </div>
+  <p>© 2026 ChatbotForEveryone · All rights reserved.</p>
+</footer>
+
+</body>
+</html>
